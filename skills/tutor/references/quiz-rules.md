@@ -31,6 +31,7 @@ Every question must be answerable ONLY by someone who actually knows the materia
 - Diagnostic: easy 40%, medium 40%, hard 20%
 - Weak-area drill: medium 30%, hard 70%
 - Review: all levels evenly
+- Spaced review: easy 20%, medium 50%, hard 30%
 
 ## Drilling Unresolved Concepts
 
@@ -47,7 +48,7 @@ When targeting 🔴 concepts from concept files:
 ## File Update Protocol
 
 After grading:
-1. Update `concepts/{area}.md` — add/update concept rows + error notes
+1. Update `concepts/{area}.md` — add/update concept rows (incl. Streak) + error notes
 2. Update dashboard — recalculate area stats from concept files
 3. Badges: 🟥 0-39% · 🟨 40-69% · 🟩 70-89% · 🟦 90-100% · ⬜ no data
 

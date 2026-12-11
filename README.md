@@ -32,7 +32,7 @@ Two [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills that tu
 ### One-line install (recommended)
 
 ```bash
-npx skills add RoundTable02/tutor-skills
+npx skills add jchaaaap/tutor-skills
 ```
 
 > Requires [npx skills](https://github.com/vercel-labs/skills) — works with Claude Code, Cursor, Windsurf, and more.
@@ -40,7 +40,7 @@ npx skills add RoundTable02/tutor-skills
 ### Manual install
 
 ```bash
-git clone https://github.com/RoundTable02/tutor-skills.git
+git clone https://github.com/jchaaaap/tutor-skills.git
 cd tutor-skills
 ./install.sh
 ```
@@ -157,6 +157,23 @@ Interactive quiz tutor that tracks what you know and don't know at the **concept
 | Drill weak areas | Weak areas (🟥/🟨) exist | Targeted practice on struggles |
 | Choose a section | Always | Study any area on demand |
 | Hard-mode review | All areas 🟩/🟦 | Challenge mastered material |
+| Spaced review | Concepts are due for review | Re-quiz earlier weeks/areas before they fade |
+
+### Spaced Review
+
+Each concept keeps a **streak** of consecutive correct answers. The longer the streak, the longer
+until it comes back: 1 → 3 → 7 → 14 → 30 days. A spaced review round picks the 4 most overdue
+concepts, spread across weeks so one area can't crowd out the rest.
+
+Add an optional `StudyVault/schedule.md` to tie this to a course calendar:
+
+- weeks not yet taught are never quizzed
+- a week's key concepts count as due even before they've been tested
+- with an exam date, every concept is brought back at least 3 days before the exam
+- the dashboard gets a **Review by Week** table (rate, last reviewed, due now)
+
+See [`examples/jd-next/schedule.md`](examples/jd-next/schedule.md) for an 8-week JD-Next example,
+and [`skills/tutor/references/spaced-review.md`](skills/tutor/references/spaced-review.md) for the full rules.
 
 ### Quiz Flow
 
@@ -178,7 +195,7 @@ Proficiency is tracked per area with emoji badges:
 | 🟦 | Mastered | 90–100% |
 | ⬜ | Unmeasured | No data |
 
-Concept-level tracking stores attempts, correct count, last tested date, and error notes for wrong answers — so drill sessions rephrase missed concepts in new contexts.
+Concept-level tracking stores attempts, correct count, streak, last tested date, and error notes for wrong answers — so drill sessions rephrase missed concepts in new contexts.
 
 ---
 
@@ -235,8 +252,10 @@ tutor-skill/
 │   └── tutor/                    # Interactive quiz skill
 │       ├── SKILL.md
 │       └── references/
-│           └── quiz-rules.md
+│           ├── quiz-rules.md
+│           └── spaced-review.md
 ├── examples/
+│   └── jd-next/schedule.md       # Example course schedule
 ├── install.sh
 ├── uninstall.sh
 ├── README.md
