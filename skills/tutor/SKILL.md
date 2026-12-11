@@ -6,6 +6,7 @@ description: >
   (2) Study or review specific sections/topics,
   (3) Drill weak areas identified in previous sessions,
   (4) Check their learning progress or dashboard,
+  (5) Run a spaced review that keeps earlier weeks/modules fresh,
   or says things like "quiz me", "test me", "let's study", "/tutor", "학습", "퀴즈", "평가".
 ---
 
@@ -18,6 +19,7 @@ Quiz-based tutor that tracks what the user knows and doesn't know at the **conce
 ```
 StudyVault/
 ├── *dashboard*              ← Compact overview: proficiency table + stats
+├── schedule.md              ← Optional: course weeks → areas (enables Review by Week)
 └── concepts/
     ├── {area-name}.md       ← Per-area concept tracking (attempts, status, error notes)
     └── ...
@@ -39,6 +41,7 @@ Detect user's language from their message → `{LANG}`. All output and file cont
 3. Glob `**/StudyVault/*dashboard*` to find dashboard
 4. If found, read it. Preserve existing file path regardless of language.
 5. If not found, create from template (see Dashboard Template below)
+6. If `StudyVault/schedule.md` exists, read it and work out the current week (see `references/spaced-review.md`)
 
 If no StudyVault exists, inform user and stop.
 
@@ -52,6 +55,9 @@ Read the dashboard proficiency table and build options based on current state:
 2. If weak areas (🟥/🟨) exist → include "Drill weak areas" option naming the weakest area(s)
 3. Always include "Choose a section" option so the user can pick any area
 4. If all areas are 🟩/🟦 → include "Hard-mode review" option
+5. If any concept is due for review (see `references/spaced-review.md` → Due Rule) → include "Spaced review" option, stating how many concepts are due and from which weeks/areas. Put it first when 5 or more are due.
+
+AskUserQuestion allows at most 4 options: if 5 qualify, drop "Hard-mode review" first.
 
 Present these as an AskUserQuestion with header "Session" and concise descriptions showing which areas each option targets. The user MUST select before proceeding.
 
@@ -59,6 +65,7 @@ Present these as an AskUserQuestion with header "Session" and concise descriptio
 
 1. Read markdown files in target section(s)
 2. If drilling weak area: also read `concepts/{area}.md` to find 🔴 unresolved concepts — rephrase these in new contexts (don't repeat the same question)
+2a. If spaced review: read `references/spaced-review.md`, read all concept files for taught weeks, and pick the 4 concepts by its rules. Then read the vault notes for those concepts.
 3. Craft exactly 4 questions following `references/quiz-rules.md`
 
 **CRITICAL**: Read `references/quiz-rules.md` before crafting ANY question. Zero hints allowed.
@@ -81,15 +88,16 @@ Use AskUserQuestion:
 #### 1. Update concept file (`concepts/{area}.md`)
 
 For each question answered:
+- **Streak**: correct → +1, wrong → reset to 0. If the file has no `Streak` column yet, migrate it first (see `references/spaced-review.md` → Streak Column)
 - **New concept**: Add row to table + if wrong, add error note under `### 오답 메모` (or localized equivalent)
 - **Existing 🔴 concept answered correctly**: Increment attempts & correct, change status to 🟢, keep error note (learning history)
 - **Existing 🟢 concept answered wrong again**: Increment attempts, change status back to 🔴, update error note
 
 Table format:
 ```markdown
-| Concept | Attempts | Correct | Last Tested | Status |
-|---------|----------|---------|-------------|--------|
-| concept name | 2 | 1 | 2026-02-24 | 🔴 |
+| Concept | Attempts | Correct | Streak | Last Tested | Status |
+|---------|----------|---------|--------|-------------|--------|
+| concept name | 2 | 1 | 0 | 2026-02-24 | 🔴 |
 ```
 
 Error notes format (only for wrong answers):
@@ -105,7 +113,8 @@ Error notes format (only for wrong answers):
 
 - Recalculate per-area stats from concept files (sum attempts/correct across all concepts in that area)
 - Update proficiency badges: 🟥 0-39% · 🟨 40-69% · 🟩 70-89% · 🟦 90-100% · ⬜ no data
-- Update stats: total questions, cumulative rate, unresolved/resolved counts, weakest/strongest
+- Update stats: total questions, cumulative rate, unresolved/resolved counts, weakest/strongest, due for review
+- If `schedule.md` exists: update the **Review by Week** table (see `references/spaced-review.md`)
 
 Dashboard stays compact — no session logs, no per-question details.
 
@@ -139,7 +148,10 @@ Create when no dashboard exists. Filename localized to `{LANG}`. Example in Engl
 - **Resolved Concepts**: 0
 - **Weakest Area**: -
 - **Strongest Area**: -
+- **Due for Review**: 0
 ```
+
+If `schedule.md` exists, append the **Review by Week** section from `references/spaced-review.md`.
 
 ## Concept File Template
 
@@ -148,8 +160,8 @@ Create per area when first question is asked. Example:
 ```markdown
 # {Area Name} — Concept Tracker
 
-| Concept | Attempts | Correct | Last Tested | Status |
-|---------|----------|---------|-------------|--------|
+| Concept | Attempts | Correct | Streak | Last Tested | Status |
+|---------|----------|---------|--------|-------------|--------|
 
 ### Error Notes
 
@@ -159,6 +171,8 @@ Create per area when first question is asked. Example:
 ## Important Reminders
 
 - ALWAYS read `references/quiz-rules.md` before creating questions
+- ALWAYS read `references/spaced-review.md` before a spaced review session or when creating `schedule.md`
+- NEVER quiz weeks the schedule says have not been taught yet in a spaced review
 - NEVER include hints in option labels or descriptions
 - NEVER use "(Recommended)" on any option
 - Randomize correct answer position
